@@ -41,6 +41,7 @@ size_t             get_field_map_length(void);
 
 void load_config(device_t *);
 void queue_cfg_packet(uart_packet_t *, device_t *);
+void _queue_packet(uint8_t *payload, device_t *state, uint8_t type, uint8_t len, uint8_t id, uint8_t inst);
 void reset_config_timer(device_t *);
 void save_config(device_t *);
 bool validate_packet(uart_packet_t *);

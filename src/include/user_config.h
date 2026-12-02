@@ -226,3 +226,33 @@
  * */
 
 #define ENFORCE_KEYBOARD_BOOT_PROTOCOL 0
+
+
+/**================================================== *
+ * ===============  Remote Dictation  =============== *
+ * ================================================== *
+ *
+ * Only used when built with -DDH_REMOTE_DICTATION=ON.
+ *
+ * A dictation app (e.g. Wispr Flow) runs on one computer only. Holding the
+ * dictation key on its own while the other computer is active sends the key to
+ * the dictation computer instead, until it is released. The keyboard has to be
+ * plugged into the board connected to the dictation computer.
+ *
+ * REMOTE_DICTATION_OUTPUT: OUTPUT_A or OUTPUT_B, the computer running the dictation app
+ * REMOTE_DICTATION_KEY:    the key that starts dictation, as the keyboard reports it.
+ *                          HID_KEY_EUROPE_2 (0x64) is the key left of 1 (the one
+ *                          Karabiner calls non_us_backslash) on an Apple UK keyboard.
+ * REMOTE_DICTATION_ARM_MS: how long after the key is released the dictated text may
+ *                          still arrive (the dictation app needs a moment to transcribe)
+ * REMOTE_DICTATION_MAX_CHARS: most characters typed for one press
+ *
+ * A helper app on the dictation computer sends the text to the board, which types it on
+ * the other computer with the macOS "British" layout. See dictation.h.
+ *
+ * */
+
+#define REMOTE_DICTATION_OUTPUT OUTPUT_B
+#define REMOTE_DICTATION_KEY    HID_KEY_EUROPE_2
+#define REMOTE_DICTATION_ARM_MS 120000
+#define REMOTE_DICTATION_MAX_CHARS 20000

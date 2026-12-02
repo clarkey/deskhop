@@ -54,6 +54,11 @@ uint8_t const desc_hid_report_relmouse[] = {TUD_HID_REPORT_DESC_MOUSEHELP(HID_RE
 
 uint8_t const desc_hid_report_vendor[] = {TUD_HID_REPORT_DESC_VENDOR_CTRL(HID_REPORT_ID(REPORT_ID_VENDOR))};
 
+#ifdef DH_REMOTE_DICTATION
+/* No report ID: the interface carries nothing else. The helper app finds it by usage page. */
+uint8_t const desc_hid_report_dictation[] = {TUD_HID_REPORT_DESC_DICTATION()};
+#endif
+
 
 // Invoked when received GET HID REPORT DESCRIPTOR
 // Application return pointer to descriptor
@@ -62,6 +67,11 @@ uint8_t const *tud_hid_descriptor_report_cb(uint8_t instance) {
     if (global_state.config_mode_active)
         if (instance == ITF_NUM_HID_VENDOR)
             return desc_hid_report_vendor;
+
+#ifdef DH_REMOTE_DICTATION
+    if (!global_state.config_mode_active && instance == ITF_NUM_HID_DICTATION)
+        return desc_hid_report_dictation;
+#endif
 
     switch(instance) {
         case ITF_NUM_HID:
@@ -102,9 +112,8 @@ char const *string_desc_arr[] = {
     "DeskHop Helper",           // 4: Mouse Helper Interface
     "DeskHop Config",           // 5: Vendor Interface
     "DeskHop Disk",             // 6: Disk Interface
-#ifdef DH_DEBUG
     "DeskHop Debug",            // 7: Debug Interface
-#endif
+    "DeskHop Dictation",        // 8: Dictation Interface
 };
 
 // String Descriptor Index
@@ -117,6 +126,7 @@ enum {
     STRID_VENDOR,
     STRID_DISK,
     STRID_DEBUG,
+    STRID_DICTATION,
 };
 
 static uint16_t _desc_str[32];
@@ -181,23 +191,35 @@ uint16_t const *tud_descriptor_string_cb(uint8_t index, uint16_t langid) {
 #define EPNUM_MSC_OUT    0x05
 #define EPNUM_MSC_IN     0x85
 
+#define EPNUM_HID_DICTATION_OUT 0x03 /* Normal mode only, config mode uses 0x83 for HID_VENDOR */
+#define EPNUM_HID_DICTATION_IN  0x83
+
+/* The dictation interface comes after the mice in normal mode, and isn't there in config mode */
+#ifdef DH_REMOTE_DICTATION
+#define DICTATION_ITF_COUNT 1
+#define DICTATION_DESC_LEN  TUD_HID_INOUT_DESC_LEN
+#else
+#define DICTATION_ITF_COUNT 0
+#define DICTATION_DESC_LEN  0
+#endif
+
 #ifndef DH_DEBUG
 
-#define ITF_NUM_TOTAL 3
+#define ITF_NUM_TOTAL (3 + DICTATION_ITF_COUNT)
 #define ITF_NUM_TOTAL_CONFIG 5
-#define CONFIG_TOTAL_LEN (TUD_CONFIG_DESC_LEN + 3 * TUD_HID_DESC_LEN)
+#define CONFIG_TOTAL_LEN (TUD_CONFIG_DESC_LEN + 3 * TUD_HID_DESC_LEN + DICTATION_DESC_LEN)
 #define CONFIG_TOTAL_LEN_CFG (TUD_CONFIG_DESC_LEN + 4 * TUD_HID_DESC_LEN + TUD_MSC_DESC_LEN)
 
 #else
 /* CDC uses 2 interfaces (control + data). In normal mode, place it right after
    the 3 HID interfaces (at 3, 4). In config mode, place it after HID_VENDOR (3)
    and MSC (4), so at 5, 6. */
-#define ITF_NUM_CDC 3
+#define ITF_NUM_CDC (3 + DICTATION_ITF_COUNT)
 #define ITF_NUM_CDC_CONFIG 5
-#define ITF_NUM_TOTAL 5
+#define ITF_NUM_TOTAL (5 + DICTATION_ITF_COUNT)
 #define ITF_NUM_TOTAL_CONFIG 7
 
-#define CONFIG_TOTAL_LEN (TUD_CONFIG_DESC_LEN + 3 * TUD_HID_DESC_LEN + TUD_CDC_DESC_LEN)
+#define CONFIG_TOTAL_LEN (TUD_CONFIG_DESC_LEN + 3 * TUD_HID_DESC_LEN + DICTATION_DESC_LEN + TUD_CDC_DESC_LEN)
 #define CONFIG_TOTAL_LEN_CFG (TUD_CONFIG_DESC_LEN + 4 * TUD_HID_DESC_LEN + TUD_MSC_DESC_LEN + TUD_CDC_DESC_LEN)
 
 #define EPNUM_CDC_NOTIF  0x86
@@ -235,6 +257,16 @@ uint8_t const desc_configuration[] = {
                        EPNUM_HID_ABS_M,
                        CFG_TUD_HID_EP_BUFSIZE,
                        1),
+#ifdef DH_REMOTE_DICTATION
+    TUD_HID_INOUT_DESCRIPTOR(ITF_NUM_HID_DICTATION,
+                             STRID_DICTATION,
+                             HID_ITF_PROTOCOL_NONE,
+                             sizeof(desc_hid_report_dictation),
+                             EPNUM_HID_DICTATION_OUT,
+                             EPNUM_HID_DICTATION_IN,
+                             CFG_TUD_HID_EP_BUFSIZE,
+                             1),
+#endif
 #ifdef DH_DEBUG
     // Interface number, string index, EP notification address and size, EP data address (out, in) and size.
     TUD_CDC_DESCRIPTOR(

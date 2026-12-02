@@ -33,6 +33,10 @@ int main(void) {
 #ifdef DH_PASSTHROUGH
         [6] = {.exec = &pt_device_task,           .frequency = _TOP()},      // | Relay the passed-through keyboard to the computer
 #endif
+#ifdef DH_REMOTE_DICTATION
+        /* No index: takes the next free slot, whether or not the passthrough task is built in */
+        {.exec = &dictation_task,                 .frequency = _HZ(2000)},   // | Pass on or type dictated text
+#endif
     };                                                                       // `----- then go back and repeat forever
     const int NUM_TASKS = ARRAY_SIZE(tasks_core0);
 
@@ -44,6 +48,9 @@ int main(void) {
 
     // Queues for the keyboard passthrough, needed before either USB stack runs
     pt_init();
+
+    // Queue for dictated text, needed before either core handles it
+    dictation_init();
 
     // Initial state, A is the default output
     set_active_output(device, OUTPUT_A);

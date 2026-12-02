@@ -87,6 +87,14 @@ void tud_hid_set_report_cb(uint8_t instance,
                            uint8_t const *buffer,
                            uint16_t bufsize) {
 
+#ifdef DH_REMOTE_DICTATION
+    /* Text from the dictation helper app. Outside config mode this instance is ours. */
+    if (instance == ITF_NUM_HID_DICTATION && !global_state.config_mode_active) {
+        dictation_receive(&global_state, buffer, bufsize);
+        return;
+    }
+#endif
+
     /* We received a report on the config report ID */
     if (instance == ITF_NUM_HID_VENDOR && report_id == REPORT_ID_VENDOR) {
         /* Security - only if config mode is enabled are we allowed to do anything. While the report_id
@@ -184,6 +192,7 @@ void tuh_hid_umount_cb(uint8_t dev_addr, uint8_t instance) {
 
             /* Clear local keyboard state so unplugging doesn't leave keys stuck */
             memset(&global_state.local_kbd_states, 0, sizeof(global_state.local_kbd_states));
+            dictation_keyboard_gone(&global_state);
             break;
 
         case HID_ITF_PROTOCOL_MOUSE:

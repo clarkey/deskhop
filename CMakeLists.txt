@@ -3,12 +3,13 @@ cmake_minimum_required(VERSION 3.6)
 ## Version Configuration.
 ## Define e.g. 0.72 as major 0 and minor 72
 set(VERSION_MAJOR 0)
-set(VERSION_MINOR 80)
+set(VERSION_MINOR 83)
 
 ## Release Type Selection
 option(DH_DEBUG "Build a debug version" OFF)
 option(DH_DEBUG_CDC_FLASH "Enable CDC command to trigger bootloader mode" OFF)
 option(DH_PASSTHROUGH "Pass an Apple keyboard with Touch ID through to the computer untouched" OFF)
+option(DH_REMOTE_DICTATION "Send the dictation key to the dictation computer while the other one is active" OFF)
 option(DH_PASSTHROUGH_TRACE "Debugging aid (needs DH_DEBUG): record the relayed requests and print them on the debug port" OFF)
 
 ## Hardware Configuration
@@ -73,6 +74,7 @@ set(COMMON_SOURCES
   ${SRC_DIR}/main.c
   ${SRC_DIR}/ramdisk.c
   ${SRC_DIR}/passthrough.c
+  ${SRC_DIR}/dictation.c
   ${PICO_TINYUSB_PATH}/src/portable/raspberrypi/pio_usb/dcd_pio_usb.c
   ${PICO_TINYUSB_PATH}/src/portable/raspberrypi/pio_usb/hcd_pio_usb.c
 )
@@ -131,6 +133,10 @@ endif()
 
 if (DH_PASSTHROUGH)
   add_definitions(-DDH_PASSTHROUGH)
+endif()
+
+if (DH_REMOTE_DICTATION)
+  add_definitions(-DDH_REMOTE_DICTATION)
 endif()
 
 if (DH_PASSTHROUGH_TRACE)

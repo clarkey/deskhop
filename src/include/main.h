@@ -40,6 +40,7 @@
 #include "mouse.h"
 #include "packet.h"
 #include "passthrough.h"
+#include "dictation.h"
 #include "pinout.h"
 #include "screen.h"
 #include "serial.h"

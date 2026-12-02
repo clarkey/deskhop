@@ -361,6 +361,9 @@ void process_keyboard_report(uint8_t *raw_report, int length, uint8_t itf, hid_i
         }
     }
 
+    /* The dictation key may have to go to the dictation computer instead */
+    dictation_filter_report(state, &new_report, itf);
+
     /* This method will decide if the key gets queued locally or sent through UART */
     send_key(&new_report, state);
 }
